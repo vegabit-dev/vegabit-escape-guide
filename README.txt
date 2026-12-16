@@ -17,6 +17,5 @@ Bridge contracts:
     0xd04eb7E2312a94fE478C3aCd4a3b83aCa83884Ac
 
 Official copies (compare the bridge address and SHA256SUMS between them):
-  https://archive.org/details/vegabit-escape-guide
   https://vegabit-dev.github.io/vegabit-escape-guide/
-  Arweave: the transaction id is listed on the two pages above
+  Arweave: the transaction id is listed on the page above
