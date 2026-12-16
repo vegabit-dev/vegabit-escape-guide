@@ -1,51 +1,99 @@
 <!doctype html>
-<html lang="en" data-lang="en">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Vegabit Bridge Escape Guide (last resort)</title>
-<meta name="claude:search" content="A one-page, self-contained guide in English and Korean for withdrawing USDC from the Vegabit bridge contract through its escape hatch when the chain and website are gone. Step-by-step instructions for activating escape mode and sending an escape claim with a block explorer, Foundry or the static claim page, plus a small offline helper that finds your claim in a pasted proof file.">
+<meta name="claude:search" content="A one-page, self-contained guide in English for withdrawing USDC from the Vegabit bridge contract through its escape hatch when the chain and website are gone. Step-by-step instructions for activating escape mode and sending an escape claim with a block explorer, Foundry or the static claim page, plus a small offline helper that finds your claim in a pasted proof file.">
 <style>
-:root{--bg:#f7f7f5;--fg:#1b1b1b;--muted:#5f6368;--card:#fff;--line:#dedede;--accent:#1f5fbf;--bad:#b3261e;--ok:#1d7a3a;--warn-bg:#fff4d6;--warn-line:#e5b84a;--code:#f0f0ec}
-@media (prefers-color-scheme:dark){:root{--bg:#121314;--fg:#ececec;--muted:#a3a7ad;--card:#1c1d1f;--line:#303236;--accent:#7aa7f0;--bad:#f08c84;--ok:#6cc788;--warn-bg:#33290f;--warn-line:#8a6d1f;--code:#26282b}}
+:root{--bg:#070906;--panel:#0d100c;--nav:#111311;--fg:#f5f2e9;--muted:#93988e;--line:rgba(245,242,233,.16);--soft:rgba(245,242,233,.06);--brand:#eba62e;--bad:#f08c84;--ok:#7fd49a;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--serif:Georgia,"Times New Roman",serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,-apple-system,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",Roboto,sans-serif}
-main{max-width:820px;margin:0 auto;padding:20px 16px 80px}
-html[data-lang=en] .ko,html[data-lang=ko] .en{display:none}
-.lang{display:flex;gap:8px;justify-content:flex-end}
-.lang button{background:transparent;color:var(--accent);margin:0}
-.lang button.on{background:var(--accent);color:#fff}
-h1{font-size:26px;margin:8px 0 4px}
-h2{font-size:19px;margin:34px 0 10px;padding-top:8px;border-top:1px solid var(--line)}
-h3{font-size:16px;margin:18px 0 6px}
-.sub{color:var(--muted);margin:0 0 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:12px 0}
-.warn{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:10px;padding:12px 16px;margin:12px 0}
-code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
-code{background:var(--code);padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
-pre{background:var(--code);padding:12px;border-radius:8px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+.top{position:sticky;top:0;z-index:5;height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 20px;background:var(--nav);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase}
+.brand{font-weight:700;color:var(--fg);white-space:nowrap}
+.brand b{color:var(--brand)}
+.brand span{color:var(--muted);font-weight:400}
+.top a{color:var(--brand);text-decoration:none;border:1px solid var(--brand);padding:7px 12px;white-space:nowrap}
+.top a:hover{background:var(--brand);color:#111008}
+.shell{display:grid;grid-template-columns:268px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.lnb{position:sticky;top:56px;align-self:start;height:calc(100vh - 56px);overflow-y:auto;padding:28px 16px 28px 20px;border-right:1px solid var(--line)}
+.lnb strong{display:block;margin:0 0 12px 12px;color:var(--brand);font:700 11px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.lnb ol{list-style:none;margin:0;padding:0;counter-reset:n}
+.lnb li{margin:0;counter-increment:n}
+.lnb a{display:flex;gap:10px;padding:8px 12px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;font-size:13.5px;line-height:1.4}
+.lnb a::before{content:counter(n,decimal-leading-zero);color:var(--muted);font:11px/1.75 var(--mono);opacity:.7}
+.lnb a:hover{color:var(--fg);background:var(--soft)}
+.lnb a.on{color:var(--fg);border-left-color:var(--brand);background:var(--soft)}
+.lnb a.on::before{color:var(--brand);opacity:1}
+main{padding:44px 40px 96px;max-width:860px}
+.eyebrow{margin:0 0 14px;color:var(--brand);font:12px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+h1{margin:0 0 14px;font-size:clamp(34px,5vw,52px);line-height:1.02;font-weight:420;letter-spacing:-.05em}
+h1 em{font-family:var(--serif);font-style:italic;color:var(--brand);letter-spacing:-.03em}
+h2{font-size:24px;line-height:1.2;font-weight:500;letter-spacing:-.03em;margin:56px 0 14px;padding-top:28px;border-top:1px solid var(--line)}
+h3{margin:26px 0 8px;color:var(--brand);font:700 12px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.sub{color:var(--muted);margin:0 0 24px;font-size:16px;max-width:64ch}
+.card{background:var(--panel);border:1px solid var(--line);padding:18px 20px;margin:14px 0}
+.warn{background:rgba(235,166,46,.07);border:1px solid rgba(235,166,46,.45);border-left:3px solid var(--brand);padding:16px 20px;margin:14px 0}
+.warn strong:first-child{display:block;margin-bottom:6px;color:var(--brand);font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.warn ul{margin:0;padding-left:20px}
+strong{font-weight:650}
+code,pre,.mono{font-family:var(--mono);font-size:13px}
+code{background:var(--soft);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere;color:#f0ede2}
+pre{background:var(--panel);border:1px solid var(--line);padding:14px 16px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-th{background:var(--code);width:34%}
-li{margin:4px 0}
-textarea,input[type=text]{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);font:14px ui-monospace,Menlo,Consolas,monospace}
-textarea{height:120px}
-button{padding:8px 14px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:600;cursor:pointer;margin-top:8px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--panel);width:32%;color:var(--muted);font-weight:500}
+li{margin:5px 0}
+label{display:block;margin:10px 0 0;color:var(--muted);font-size:13px}
+textarea,input[type=text]{display:block;width:100%;margin-top:6px;padding:10px 12px;border:1px solid var(--line);border-radius:0;background:var(--bg);color:var(--fg);font:13px var(--mono)}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--brand)}
+textarea{height:130px}
+button{margin-top:12px;padding:12px 18px;border:2px solid var(--brand);border-radius:0;background:var(--brand);color:#111008;font:800 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+button:hover{background:transparent;color:var(--brand)}
 .bad{color:var(--bad)} .ok{color:var(--ok)} .muted{color:var(--muted)}
-a{color:var(--accent)}
-footer{color:var(--muted);font-size:13px;margin-top:40px}
+main a{color:var(--brand)}
+footer{color:var(--muted);font-size:13px;margin-top:56px;padding-top:20px;border-top:1px solid var(--line)}
+@media (max-width:860px){
+.shell{display:block}
+.lnb{position:sticky;top:56px;z-index:4;height:auto;padding:0;background:var(--nav);border-right:0;border-bottom:1px solid var(--line)}
+.lnb strong{display:none}
+.lnb ol{display:flex;overflow-x:auto;padding:0 8px}
+.lnb a{white-space:nowrap;padding:10px;border-left:0;border-bottom:2px solid transparent}
+.lnb a.on{border-bottom-color:var(--brand);background:transparent}
+html{scroll-padding-top:112px}
+main{padding:28px 16px 72px}
+th{width:38%}
+}
+@media print{.top,.lnb{display:none}.shell{display:block}body{background:#fff;color:#000}}
 </style>
 </head>
 <body>
+<header class="top"><div class="brand"><b>Vegabit</b> <span>/ Escape guide</span></div><a href="claim.html">Claim page</a></header>
+<div class="shell">
+<nav class="lnb" aria-label="Contents">
+<strong>Contents</strong>
+<ol>
+<li><a href="#idea">How the escape hatch works</a></li>
+<li><a href="#params">Network details</a></li>
+<li><a href="#check">Step 1: Is escape possible yet?</a></li>
+<li><a href="#activate">Step 2: Turn on escape mode</a></li>
+<li><a href="#proof">Step 3: Find your claim in the proof file</a></li>
+<li><a href="#claim">Step 4: Send the claim</a></li>
+<li><a href="#pending">Withdrawals already in progress</a></li>
+<li><a href="#errors">Error messages</a></li>
+<li><a href="#faq">Questions</a></li>
+<li><a href="#copies">Official copies of this guide</a></li>
+</ol>
+</nav>
 <main>
-<div class="lang"><button type="button" id="l-en">English</button><button type="button" id="l-ko">한국어</button></div>
+<p class="eyebrow">Last resort / Bridge escape hatch</p>
 
-<h1><span class="en">Vegabit Bridge Escape Guide</span><span class="ko">Vegabit 브리지 탈출 가이드</span></h1>
-<p class="sub en">How to take your USDC out of the Vegabit bridge contract by yourself, if the Vegabit chain, the Vegabit website and the Vegabit team are all gone. Version 1 (testnet2), 2026-12-15. This page is one static file: no server, no scripts from anywhere else, no tracking. Save a copy on your computer.</p>
-<p class="sub ko">Vegabit 체인, Vegabit 웹사이트, Vegabit 팀이 모두 사라진 상황에서도 브리지 컨트랙트에서 내 USDC를 직접 찾아가는 방법이에요. 버전 1 (testnet2), 2026-12-15. 이 페이지는 파일 하나로 동작해요: 서버도, 다른 곳에서 불러오는 스크립트도, 추적도 없어요. 내 컴퓨터에 사본을 저장해 두세요.</p>
+<h1>Vegabit Bridge <em>Escape</em> Guide</h1>
+<p class="sub">How to take your USDC out of the Vegabit bridge contract by yourself, if the Vegabit chain, the Vegabit website and the Vegabit team are all gone. Version 1 (testnet2), 2026-12-15. This page is one static file: no server, no scripts from anywhere else, no tracking. Save a copy on your computer.</p>
 
-<div class="warn en">
+<div class="warn">
 <strong>Read first</strong>
 <ul>
 <li>You will never need a seed phrase, a private key or a password to follow this guide. Nobody from Vegabit will ever ask for one. Anyone who does is a scammer.</li>
@@ -54,34 +102,9 @@ footer{color:var(--muted);font-size:13px;margin-top:40px}
 <li>If the Vegabit chain is still running, do not use this. Use a normal withdrawal in the app.</li>
 </ul>
 </div>
-<div class="warn ko">
-<strong>먼저 읽어 주세요</strong>
-<ul>
-<li>이 가이드를 따르는 데 시드 문구, 개인 키, 비밀번호는 절대 필요 없어요. Vegabit은 절대 그것을 묻지 않아요. 묻는 사람은 사기꾼이에요.</li>
-<li>이 페이지(그리고 10장에 적힌 다른 공식 사본)에 적힌 브리지 컨트랙트 주소만 쓰세요. 가짜 컨트랙트로 보낸 돈은 돌려받을 수 없어요.</li>
-<li>탈출을 위해 누구에게 토큰을 <em>보낼</em> 일은 없어요. 청구에는 브리지 체인의 가스비(ETH)만 조금 들어요.</li>
-<li>Vegabit 체인이 아직 돌아가고 있다면 이 방법을 쓰지 말고 앱에서 일반 출금을 하세요.</li>
-</ul>
-</div>
 
-<nav class="card">
-<strong class="en">Contents</strong><strong class="ko">목차</strong>
-<ol>
-<li><a href="#idea"><span class="en">How the escape hatch works</span><span class="ko">탈출 기능이 동작하는 방식</span></a></li>
-<li><a href="#params"><span class="en">Network details</span><span class="ko">네트워크 정보</span></a></li>
-<li><a href="#check"><span class="en">Step 1: Is escape possible yet?</span><span class="ko">1단계: 지금 탈출할 수 있나요?</span></a></li>
-<li><a href="#activate"><span class="en">Step 2: Turn on escape mode</span><span class="ko">2단계: 탈출 모드 켜기</span></a></li>
-<li><a href="#proof"><span class="en">Step 3: Find your claim in the proof file</span><span class="ko">3단계: 증명 파일에서 내 청구 찾기</span></a></li>
-<li><a href="#claim"><span class="en">Step 4: Send the claim</span><span class="ko">4단계: 청구 보내기</span></a></li>
-<li><a href="#pending"><span class="en">Withdrawals already in progress</span><span class="ko">진행 중이던 출금</span></a></li>
-<li><a href="#errors"><span class="en">Error messages</span><span class="ko">오류 메시지</span></a></li>
-<li><a href="#faq"><span class="en">Questions</span><span class="ko">자주 묻는 질문</span></a></li>
-<li><a href="#copies"><span class="en">Official copies of this guide</span><span class="ko">이 가이드의 공식 사본</span></a></li>
-</ol>
-</nav>
-
-<h2 id="idea"><span class="en">1. How the escape hatch works</span><span class="ko">1. 탈출 기능이 동작하는 방식</span></h2>
-<div class="en">
+<h2 id="idea">1. How the escape hatch works</h2>
+<div>
 <p>Your Vegabit balance lives on the Vegabit chain. The USDC behind it is locked in a bridge contract on Arbitrum. About every hour, the Vegabit validators sign a <strong>checkpoint</strong>: one short fingerprint (a Merkle "claims root") of how much every account owns. A relayer posts it to the bridge contract. At the same time, the full list of balances with a proof for each account (the <strong>proof file</strong>) is published to public storage.</p>
 <p>If the chain stops and no new checkpoint reaches the bridge contract for <strong>14 days</strong>, anyone can switch the contract into <strong>escape mode</strong>. From then on, each account owner can claim the balance recorded in the last checkpoint directly from the contract. The contract checks the proof against the fingerprint it already stores, so nobody can claim more than the checkpoint says, and nobody else can take your money.</p>
 <ol>
@@ -91,53 +114,41 @@ footer{color:var(--muted);font-size:13px;margin-top:40px}
 <li>The contract hashes <code>(owner, payee, claimable)</code>, combines it step by step with the hashes in the proof, and compares the result with the stored claims root. If it matches, it pays the amount in USDC. Each owner can claim once.</li>
 </ol>
 </div>
-<div class="ko">
-<p>내 Vegabit 잔고는 Vegabit 체인에 기록되고, 그 뒤의 실제 USDC는 Arbitrum의 브리지 컨트랙트에 잠겨 있어요. 약 1시간마다 Vegabit 밸리데이터들이 <strong>체크포인트</strong>에 서명해요: 모든 계정의 잔고를 짧은 지문 하나(머클 "claims root")로 줄인 값이에요. 릴레이어가 이 값을 브리지 컨트랙트에 기록하고, 같은 때에 계정별 잔고와 증명이 모두 담긴 <strong>증명 파일</strong>을 공개 저장소에 올려요.</p>
-<p>체인이 멈춰서 <strong>14일</strong> 동안 새 체크포인트가 브리지 컨트랙트에 기록되지 않으면, 누구나 컨트랙트를 <strong>탈출 모드</strong>로 바꿀 수 있어요. 그다음부터 각 계정 주인은 마지막 체크포인트에 기록된 잔고를 컨트랙트에서 직접 받아 갈 수 있어요. 컨트랙트가 이미 저장된 지문과 증명을 비교하기 때문에, 체크포인트보다 많이 받거나 남의 돈을 가져갈 수 없어요.</p>
-<ol>
-<li>14일 동안 새 체크포인트가 없으면, 누구나 <code>activateEscape()</code>를 호출해요.</li>
-<li>증명 파일에서 내 줄을 찾아요: 내 주소, 받는 주소(payee), 금액, 해시 목록(증명).</li>
-<li>내가 (또는 누구든) <code>escapeClaim(owner, payee, claimable, proof)</code>를 보내요.</li>
-<li>컨트랙트가 <code>(owner, payee, claimable)</code>을 해시하고, 증명의 해시들과 차례로 합쳐 꼭대기 값을 계산해 저장된 claims root와 비교해요. 같으면 그 금액을 USDC로 보내 줘요. 한 주소는 한 번만 받을 수 있어요.</li>
-</ol>
+
+<h2 id="params">2. Network details</h2>
+<div class="card">
+<h3>Vegabit testnet2 (test money only)</h3>
+<table>
+<tr><th>Bridge chain</th><td>Arbitrum Sepolia, chain id <code>421614</code></td></tr>
+<tr><th>Bridge contract</th><td><code>0xd04eb7E2312a94fE478C3aCd4a3b83aCa83884Ac</code></td></tr>
+<tr><th>Escape waiting time</th><td>14 days (1,209,600 seconds) after the last posted checkpoint</td></tr>
+<tr><th>Public RPC (example)</th><td><code>https://sepolia-rollup.arbitrum.io/rpc</code></td></tr>
+<tr><th>Block explorer</th><td><code>https://sepolia.arbiscan.io/address/0xd04eb7E2312a94fE478C3aCd4a3b83aCa83884Ac</code></td></tr>
+<tr><th>Proof files, copy 1</th><td><code>https://vegabit-testnet-escape-proofs.s3.ap-northeast-2.amazonaws.com/escape-proofs/</code></td></tr>
+<tr><th>Proof files, copy 2</th><td><code>https://github.com/vegabit-dev/vegabit-escape-proofs/releases/download/escape-proofs-421614/</code></td></tr>
+<tr><th>Proof files, copy 3 (when the chain stops)</th><td>Internet Archive, search for <code>vegabit-escape-proofs-421614</code></td></tr>
+<tr><th>Latest manifest file</th><td><code>vegabit-escape-proofs-421614-0xd04eb7e2312a94fe478c3acd4a3b83aca83884ac-latest.manifest.json</code></td></tr>
+</table>
+<p class="muted">File names: <code>vegabit-escape-proofs-&lt;chain id&gt;-&lt;bridge address&gt;-seq&lt;N&gt;.json</code> is the proof file of checkpoint N, <code>…-seq&lt;N&gt;.manifest.json</code> its manifest (sha256 and size of the proof file), <code>…-latest.manifest.json</code> points to the newest one. Proof files are public and the contract checks them, so a copy from anyone works.</p>
+</div>
+<div class="card">
+<h3>Vegabit mainnet</h3>
+<p class="muted">Not launched yet. A new version of this page will list the mainnet bridge contract (Arbitrum One, chain id 42161) when it goes live.</p>
 </div>
 
-<h2 id="params"><span class="en">2. Network details</span><span class="ko">2. 네트워크 정보</span></h2>
-<div class="card">
-<h3><span class="en">Vegabit testnet2 (test money only)</span><span class="ko">Vegabit testnet2 (테스트용 돈만)</span></h3>
+<h2 id="check">3. Step 1: Is escape possible yet?</h2>
+<p>Read four values from the bridge contract. On the block explorer, open the contract, tab <strong>Contract</strong> then <strong>Read Contract</strong>. Or use Foundry's <code>cast</code> (below).</p>
 <table>
-<tr><th><span class="en">Bridge chain</span><span class="ko">브리지 체인</span></th><td>Arbitrum Sepolia, chain id <code>421614</code></td></tr>
-<tr><th><span class="en">Bridge contract</span><span class="ko">브리지 컨트랙트</span></th><td><code>0xd04eb7E2312a94fE478C3aCd4a3b83aCa83884Ac</code></td></tr>
-<tr><th><span class="en">Escape waiting time</span><span class="ko">탈출 대기 시간</span></th><td><span class="en">14 days (1,209,600 seconds) after the last posted checkpoint</span><span class="ko">마지막 체크포인트 기록 뒤 14일 (1,209,600초)</span></td></tr>
-<tr><th><span class="en">Public RPC (example)</span><span class="ko">공개 RPC (예)</span></th><td><code>https://sepolia-rollup.arbitrum.io/rpc</code></td></tr>
-<tr><th><span class="en">Block explorer</span><span class="ko">블록 탐색기</span></th><td><code>https://sepolia.arbiscan.io/address/0xd04eb7E2312a94fE478C3aCd4a3b83aCa83884Ac</code></td></tr>
-<tr><th><span class="en">Proof files, copy 1</span><span class="ko">증명 파일, 사본 1</span></th><td><code>https://vegabit-testnet-escape-proofs.s3.ap-northeast-2.amazonaws.com/escape-proofs/</code></td></tr>
-<tr><th><span class="en">Proof files, copy 2</span><span class="ko">증명 파일, 사본 2</span></th><td><code>https://github.com/vegabit-dev/vegabit-escape-proofs/releases/download/escape-proofs-421614/</code></td></tr>
-<tr><th><span class="en">Proof files, copy 3 (when the chain stops)</span><span class="ko">증명 파일, 사본 3 (체인이 멈췄을 때)</span></th><td><span class="en">Internet Archive, search for</span><span class="ko">Internet Archive에서 검색:</span> <code>vegabit-escape-proofs-421614</code></td></tr>
-<tr><th><span class="en">Latest manifest file</span><span class="ko">최신 매니페스트 파일</span></th><td><code>vegabit-escape-proofs-421614-0xd04eb7e2312a94fe478c3acd4a3b83aca83884ac-latest.manifest.json</code></td></tr>
+<tr><th><code>escapeMode()</code></th><td><code>true</code>: escape is already on, go to Step 3. <code>false</code>: continue.</td></tr>
+<tr><th><code>checkpointSeq()</code></th><td>Number of the last checkpoint. If it is <code>0</code>, no checkpoint was ever posted and escape cannot be turned on.</td></tr>
+<tr><th><code>lastCheckpointAt()</code></th><td>Unix time (seconds) of the last checkpoint.</td></tr>
+<tr><th><code>params()</code></th><td>The 8th number is <code>escapeTimeout</code> in seconds (1,209,600 = 14 days).</td></tr>
 </table>
-<p class="muted en">File names: <code>vegabit-escape-proofs-&lt;chain id&gt;-&lt;bridge address&gt;-seq&lt;N&gt;.json</code> is the proof file of checkpoint N, <code>…-seq&lt;N&gt;.manifest.json</code> its manifest (sha256 and size of the proof file), <code>…-latest.manifest.json</code> points to the newest one. Proof files are public and the contract checks them, so a copy from anyone works.</p>
-<p class="muted ko">파일 이름: <code>vegabit-escape-proofs-&lt;체인 id&gt;-&lt;브리지 주소&gt;-seq&lt;N&gt;.json</code>은 체크포인트 N의 증명 파일, <code>…-seq&lt;N&gt;.manifest.json</code>은 그 매니페스트(증명 파일의 sha256과 크기), <code>…-latest.manifest.json</code>은 가장 최신 파일을 가리켜요. 증명 파일은 공개 파일이고 컨트랙트가 직접 검사하므로, 누가 가진 사본이든 써도 돼요.</p>
-</div>
+<p>Escape can be turned on when <strong>now &gt; lastCheckpointAt + escapeTimeout</strong>. Calculator:</p>
 <div class="card">
-<h3><span class="en">Vegabit mainnet</span><span class="ko">Vegabit 메인넷</span></h3>
-<p class="muted"><span class="en">Not launched yet. A new version of this page will list the mainnet bridge contract (Arbitrum One, chain id 42161) when it goes live.</span><span class="ko">아직 시작 전이에요. 메인넷이 열리면 새 버전에 메인넷 브리지 컨트랙트(Arbitrum One, 체인 id 42161)를 적어요.</span></p>
-</div>
-
-<h2 id="check"><span class="en">3. Step 1: Is escape possible yet?</span><span class="ko">3. 1단계: 지금 탈출할 수 있나요?</span></h2>
-<p class="en">Read four values from the bridge contract. On the block explorer, open the contract, tab <strong>Contract</strong> then <strong>Read Contract</strong>. Or use Foundry's <code>cast</code> (below).</p>
-<p class="ko">브리지 컨트랙트에서 값 네 개를 읽어요. 블록 탐색기에서 컨트랙트를 열고 <strong>Contract</strong> 탭, <strong>Read Contract</strong>를 누르세요. 또는 아래처럼 Foundry의 <code>cast</code>를 써요.</p>
-<table>
-<tr><th><code>escapeMode()</code></th><td><span class="en"><code>true</code>: escape is already on, go to Step 3. <code>false</code>: continue.</span><span class="ko"><code>true</code>: 이미 탈출 모드예요. 3단계로 가세요. <code>false</code>: 계속 진행.</span></td></tr>
-<tr><th><code>checkpointSeq()</code></th><td><span class="en">Number of the last checkpoint. If it is <code>0</code>, no checkpoint was ever posted and escape cannot be turned on.</span><span class="ko">마지막 체크포인트 번호예요. <code>0</code>이면 체크포인트가 한 번도 없었던 것이라 탈출 모드를 켤 수 없어요.</span></td></tr>
-<tr><th><code>lastCheckpointAt()</code></th><td><span class="en">Unix time (seconds) of the last checkpoint.</span><span class="ko">마지막 체크포인트 시각 (유닉스 시간, 초).</span></td></tr>
-<tr><th><code>params()</code></th><td><span class="en">The 8th number is <code>escapeTimeout</code> in seconds (1,209,600 = 14 days).</span><span class="ko">8번째 숫자가 <code>escapeTimeout</code>(초)이에요 (1,209,600 = 14일).</span></td></tr>
-</table>
-<p><span class="en">Escape can be turned on when <strong>now &gt; lastCheckpointAt + escapeTimeout</strong>. Calculator:</span><span class="ko"><strong>지금 시각 &gt; lastCheckpointAt + escapeTimeout</strong>이면 탈출 모드를 켤 수 있어요. 계산기:</span></p>
-<div class="card">
-<label>lastCheckpointAt <span class="en">(seconds)</span><span class="ko">(초)</span> <input type="text" id="lca" placeholder="1797232306"></label>
-<label>escapeTimeout <span class="en">(seconds)</span><span class="ko">(초)</span> <input type="text" id="eto" value="1209600"></label>
-<button type="button" id="calc"><span class="en">Calculate</span><span class="ko">계산</span></button>
+<label>lastCheckpointAt (seconds) <input type="text" id="lca" placeholder="1797232306"></label>
+<label>escapeTimeout (seconds) <input type="text" id="eto" value="1209600"></label>
+<button type="button" id="calc">Calculate</button>
 <div id="calcOut" class="mono"></div>
 </div>
 <pre># Foundry (https://book.getfoundry.sh)
@@ -148,8 +159,8 @@ cast call $BRIDGE "checkpointSeq()(uint64)" --rpc-url $RPC
 cast call $BRIDGE "lastCheckpointAt()(uint64)" --rpc-url $RPC
 cast call $BRIDGE "claimsRoot()(bytes32)" --rpc-url $RPC</pre>
 
-<h2 id="activate"><span class="en">4. Step 2: Turn on escape mode (anyone can)</span><span class="ko">4. 2단계: 탈출 모드 켜기 (누구나 가능)</span></h2>
-<div class="en">
+<h2 id="activate">4. Step 2: Turn on escape mode (anyone can)</h2>
+<div>
 <p>Only one person in the world needs to do this, once. If <code>escapeMode()</code> is already <code>true</code>, skip it.</p>
 <ol>
 <li>Have a wallet (for example MetaMask or Rabby) on the bridge chain with a little ETH for gas.</li>
@@ -159,19 +170,9 @@ cast call $BRIDGE "claimsRoot()(bytes32)" --rpc-url $RPC</pre>
 </ol>
 <p class="muted"><code>EscapeTooEarly</code>: 14 days have not passed yet. <code>NoCheckpoint</code>: no checkpoint was ever posted. <code>EscapeActive</code>: someone already turned it on; go on.</p>
 </div>
-<div class="ko">
-<p>전 세계에서 한 사람이 한 번만 하면 돼요. <code>escapeMode()</code>가 이미 <code>true</code>면 건너뛰세요.</p>
-<ol>
-<li>브리지 체인에 가스비용 ETH가 조금 있는 지갑(예: MetaMask, Rabby)을 준비해요.</li>
-<li>블록 탐색기에서 <strong>Contract</strong> &gt; <strong>Write Contract</strong> &gt; <strong>Connect to Web3</strong>를 누르고, <code>activateEscape</code>를 찾아 <strong>Write</strong>를 눌러요. 입력값은 없어요.</li>
-<li>또는 Foundry: <code>cast send $BRIDGE "activateEscape()" --rpc-url $RPC --interactive</code> (<code>--interactive</code>는 내 터미널에서 키를 물어봐요. 하드웨어 지갑은 <code>--ledger</code>).</li>
-<li>다시 확인: <code>escapeMode()</code>가 <code>true</code>여야 해요.</li>
-</ol>
-<p class="muted"><code>EscapeTooEarly</code>: 아직 14일이 지나지 않았어요. <code>NoCheckpoint</code>: 체크포인트가 한 번도 없었어요. <code>EscapeActive</code>: 누군가 이미 켰어요. 다음 단계로 가세요.</p>
-</div>
 
-<h2 id="proof"><span class="en">5. Step 3: Find your claim in the proof file</span><span class="ko">5. 3단계: 증명 파일에서 내 청구 찾기</span></h2>
-<div class="en">
+<h2 id="proof">5. Step 3: Find your claim in the proof file</h2>
+<div>
 <ol>
 <li>Download the proof file of the contract's <strong>current</strong> checkpoint: the file whose <code>checkpointSeq</code> equals the contract's <code>checkpointSeq()</code>. The <code>…-latest.manifest.json</code> names it in its <code>file</code> field and lists copies in <code>mirrors</code>.</li>
 <li>Check it belongs to the contract: in the file, <code>contract</code> must be the bridge address above, <code>chainId</code> the bridge chain, <code>checkpointSeq</code> equal to the contract's <code>checkpointSeq()</code>, and <code>claimsRoot</code> equal to the contract's <code>claimsRoot()</code>. Otherwise the claim fails.</li>
@@ -182,33 +183,20 @@ cast call $BRIDGE "claimsRoot()(bytes32)" --rpc-url $RPC</pre>
 <li>Or paste the proof file below. This page only reads the text you paste; nothing is sent anywhere.</li>
 </ol>
 </div>
-<div class="ko">
-<ol>
-<li>컨트랙트의 <strong>현재</strong> 체크포인트 증명 파일을 받아요: 파일의 <code>checkpointSeq</code>가 컨트랙트의 <code>checkpointSeq()</code>와 같은 파일이에요. <code>…-latest.manifest.json</code>의 <code>file</code> 칸에 이름이, <code>mirrors</code> 칸에 사본 위치가 있어요.</li>
-<li>컨트랙트와 맞는 파일인지 확인해요: 파일의 <code>contract</code>가 위의 브리지 주소, <code>chainId</code>가 브리지 체인, <code>checkpointSeq</code>가 컨트랙트의 <code>checkpointSeq()</code>, <code>claimsRoot</code>가 컨트랙트의 <code>claimsRoot()</code>와 같아야 해요. 다르면 청구가 실패해요.</li>
-<li><code>claims</code>에서 <code>owner</code>가 내가 Vegabit에서 쓴 지갑 주소인 줄을 찾아요:
-<pre>{"owner":"0x내주소...","payee":"0x0000000000000000000000000000000000000000",
- "claimable":"1234560000","proof":["0xabc...","0xdef...", ...]}</pre>
-<code>claimable</code>은 소수점 6자리 USDC 단위예요: <code>1234560000</code> = 1,234.56 USDC. <code>payee</code>가 전부 0이면 돈은 owner에게 가고, 아니면 owner가 등록해 둔 payee 주소로 가요.</li>
-<li>아니면 아래에 증명 파일을 붙여 넣으세요. 이 페이지는 붙여 넣은 글만 읽고, 아무 데도 보내지 않아요.</li>
-</ol>
-</div>
 <div class="card">
-<label><span class="en">Proof file (paste the JSON)</span><span class="ko">증명 파일 (JSON 전체 붙여 넣기)</span></label>
+<label>Proof file (paste the JSON)</label>
 <textarea id="pf" placeholder='{"kind":"vegabit-escape-proofs", ... }'></textarea>
-<label><span class="en">Your Vegabit owner address</span><span class="ko">내 Vegabit 지갑 주소 (owner)</span> <input type="text" id="addr" placeholder="0x..."></label>
-<button type="button" id="find"><span class="en">Find my claim</span><span class="ko">내 청구 찾기</span></button>
+<label>Your Vegabit owner address <input type="text" id="addr" placeholder="0x..."></label>
+<button type="button" id="find">Find my claim</button>
 <div id="findOut"></div>
 </div>
 
-<h2 id="claim"><span class="en">6. Step 4: Send the claim</span><span class="ko">6. 4단계: 청구 보내기</span></h2>
-<p class="en">Anyone may send the claim transaction (a friend can pay the gas for you). The money always goes to the owner, or to the owner's registered payee, never to the sender.</p>
-<p class="ko">청구 거래는 누구나 보낼 수 있어요 (친구가 가스비를 대신 내도 돼요). 돈은 항상 owner 또는 owner가 등록한 payee에게 가고, 보낸 사람에게는 가지 않아요.</p>
-<h3><span class="en">Easiest: the claim page</span><span class="ko">가장 쉬운 방법: 청구 화면</span></h3>
-<p class="en">Next to this guide in each official copy (section 10) there is <code>claim.html</code>, a static page that loads the proof file, checks it against the contract through your own wallet, and sends <code>escapeClaim</code> for you. Check its sha256 against the value listed in section 10 before you use it.</p>
-<p class="ko">각 공식 사본(10장)에는 이 가이드 옆에 <code>claim.html</code>이 있어요. 증명 파일을 불러와 내 지갑을 통해 컨트랙트와 맞는지 확인하고, <code>escapeClaim</code>을 대신 만들어 주는 정적 페이지예요. 쓰기 전에 10장에 적힌 sha256과 같은지 확인하세요.</p>
-<h3><span class="en">With the block explorer</span><span class="ko">블록 탐색기로</span></h3>
-<div class="en">
+<h2 id="claim">6. Step 4: Send the claim</h2>
+<p>Anyone may send the claim transaction (a friend can pay the gas for you). The money always goes to the owner, or to the owner's registered payee, never to the sender.</p>
+<h3>Easiest: the claim page</h3>
+<p>Next to this guide in each official copy (section 10) there is <code>claim.html</code>, a static page that loads the proof file, checks it against the contract through your own wallet, and sends <code>escapeClaim</code> for you. Check its sha256 against the value listed in section 10 before you use it.</p>
+<h3>With the block explorer</h3>
+<div>
 <ol>
 <li>Open the bridge contract, <strong>Contract</strong> &gt; <strong>Write Contract</strong> &gt; <strong>Connect to Web3</strong>.</li>
 <li>Find <code>escapeClaim</code> and fill in the four fields exactly as in your entry: <code>l1Owner</code> = owner, <code>payee</code> = payee (copy it even if it is all zeros), <code>claimable</code> = the whole number with no decimal point, <code>proof</code> = the list, for example <code>[0xabc…,0xdef…]</code>.</li>
@@ -216,49 +204,34 @@ cast call $BRIDGE "claimsRoot()(bytes32)" --rpc-url $RPC</pre>
 <li>Check: <code>escapeClaimed(owner, 0x0000000000000000000000000000000000000000)</code> in Read Contract is now <code>true</code>, and the USDC is in the owner's (or payee's) wallet.</li>
 </ol>
 </div>
-<div class="ko">
-<ol>
-<li>브리지 컨트랙트에서 <strong>Contract</strong> &gt; <strong>Write Contract</strong> &gt; <strong>Connect to Web3</strong>를 눌러요.</li>
-<li><code>escapeClaim</code>을 찾아 내 줄의 값을 그대로 네 칸에 넣어요: <code>l1Owner</code> = owner, <code>payee</code> = payee (전부 0이어도 그대로), <code>claimable</code> = 소수점 없는 정수, <code>proof</code> = 목록 (예: <code>[0xabc…,0xdef…]</code>).</li>
-<li><strong>Write</strong>를 누르고 지갑에서 승인해요.</li>
-<li>확인: Read Contract에서 <code>escapeClaimed(owner, 0x0000000000000000000000000000000000000000)</code>가 <code>true</code>이고, owner(또는 payee) 지갑에 USDC가 들어왔는지 봐요.</li>
-</ol>
-</div>
-<h3><span class="en">With Foundry</span><span class="ko">Foundry로</span></h3>
+<h3>With Foundry</h3>
 <pre>cast send $BRIDGE "escapeClaim(address,address,uint64,bytes32[])" \
   &lt;owner&gt; &lt;payee&gt; &lt;claimable&gt; "[&lt;proof1&gt;,&lt;proof2&gt;,...]" \
   --rpc-url $RPC --interactive
 cast call $BRIDGE "escapeClaimed(address,address)(bool)" &lt;owner&gt; 0x0000000000000000000000000000000000000000 --rpc-url $RPC</pre>
-<p class="muted en">The function is <code>escapeClaim(address l1Owner, address payee, uint64 claimable, bytes32[] proof)</code>. Any tool that calls a contract from its ABI works too.</p>
-<p class="muted ko">함수는 <code>escapeClaim(address l1Owner, address payee, uint64 claimable, bytes32[] proof)</code>이에요. ABI로 컨트랙트를 호출할 수 있는 다른 도구도 써도 돼요.</p>
-<h3><span class="en">How much you receive</span><span class="ko">받는 금액</span></h3>
-<ul class="en">
+<p class="muted">The function is <code>escapeClaim(address l1Owner, address payee, uint64 claimable, bytes32[] proof)</code>. Any tool that calls a contract from its ABI works too.</p>
+<h3>How much you receive</h3>
+<ul>
 <li>Your <code>claimable</code> amount from the last checkpoint, minus any withdrawal already paid to you that the checkpoint does not include yet (id at or above <code>withdrawalWatermark()</code>).</li>
 <li>Paid in the token(s) the bridge holds, never more than the bridge holds.</li>
 <li>One claim per owner. A second try fails with <code>AlreadyClaimed</code>.</li>
 </ul>
-<ul class="ko">
-<li>마지막 체크포인트의 <code>claimable</code>에서, 이미 나에게 지급됐지만 그 체크포인트에는 아직 반영되지 않은 출금(번호가 <code>withdrawalWatermark()</code> 이상)을 뺀 금액이에요.</li>
-<li>브리지가 가진 토큰으로 지급되고, 브리지 잔고보다 많이 나가지 않아요.</li>
-<li>owner마다 한 번만 받아요. 두 번째 시도는 <code>AlreadyClaimed</code>로 실패해요.</li>
-</ul>
 
-<h2 id="pending"><span class="en">7. Withdrawals that were already in progress</span><span class="ko">7. 진행 중이던 출금</span></h2>
-<p class="en">A normal withdrawal that was already taken off your Vegabit balance at the last checkpoint is not part of your escape claim. You can tell by its id: it is <em>lower</em> than the contract's <code>withdrawalWatermark()</code>. If the bridge has recorded it, it still pays out in escape mode once its waiting time is over: call <code>finalizeWithdrawal(withdrawalId)</code> on the bridge (anyone can). Find your id in the contract's <code>WithdrawalRequested</code> events for your address. Withdrawals whose id is equal to or higher than <code>withdrawalWatermark()</code> cannot be paid this way; their amount is inside your escape claim instead.</p>
-<p class="ko">마지막 체크포인트 때 이미 Vegabit 잔고에서 빠진 일반 출금은 탈출 청구에 포함되지 않아요. 출금 번호로 알 수 있어요: 번호가 컨트랙트의 <code>withdrawalWatermark()</code>보다 <em>작은</em> 출금이에요. 브리지에 기록된 출금이면 대기 시간이 끝난 뒤 탈출 모드에서도 받을 수 있어요: 브리지에 <code>finalizeWithdrawal(withdrawalId)</code>를 호출하세요 (누구나 가능). 출금 번호는 컨트랙트의 <code>WithdrawalRequested</code> 이벤트에서 내 주소로 찾아요. 번호가 <code>withdrawalWatermark()</code>와 같거나 큰 출금은 이 방법으로 받을 수 없고, 그 금액은 탈출 청구에 들어 있어요.</p>
+<h2 id="pending">7. Withdrawals that were already in progress</h2>
+<p>A normal withdrawal that was already taken off your Vegabit balance at the last checkpoint is not part of your escape claim. You can tell by its id: it is <em>lower</em> than the contract's <code>withdrawalWatermark()</code>. If the bridge has recorded it, it still pays out in escape mode once its waiting time is over: call <code>finalizeWithdrawal(withdrawalId)</code> on the bridge (anyone can). Find your id in the contract's <code>WithdrawalRequested</code> events for your address. Withdrawals whose id is equal to or higher than <code>withdrawalWatermark()</code> cannot be paid this way; their amount is inside your escape claim instead.</p>
 
-<h2 id="errors"><span class="en">8. Error messages</span><span class="ko">8. 오류 메시지</span></h2>
+<h2 id="errors">8. Error messages</h2>
 <table>
-<tr><th>EscapeTooEarly</th><td><span class="en">14 days since the last checkpoint have not passed yet.</span><span class="ko">마지막 체크포인트 뒤 14일이 아직 지나지 않았어요.</span></td></tr>
-<tr><th>NoCheckpoint</th><td><span class="en">The contract never received a checkpoint; escape is not possible on it.</span><span class="ko">체크포인트가 한 번도 없어서 이 컨트랙트는 탈출할 수 없어요.</span></td></tr>
-<tr><th>EscapeActive</th><td><span class="en">Escape mode is already on (fine; go to the claim).</span><span class="ko">이미 탈출 모드예요 (괜찮아요, 청구로 가세요).</span></td></tr>
-<tr><th>EscapeInactive</th><td><span class="en">Escape mode is not on yet. Do Step 2 first.</span><span class="ko">아직 탈출 모드가 아니에요. 2단계를 먼저 하세요.</span></td></tr>
-<tr><th>BadProof</th><td><span class="en">The four values do not match the contract's claims root: wrong proof file (older checkpoint), a typo, a missing proof item, or a changed payee.</span><span class="ko">네 값이 컨트랙트의 claims root와 맞지 않아요: 다른 체크포인트의 파일, 오타, 빠진 증명 항목, 바뀐 payee 중 하나예요.</span></td></tr>
-<tr><th>AlreadyClaimed</th><td><span class="en">This owner has already been paid.</span><span class="ko">이 owner는 이미 받았어요.</span></td></tr>
+<tr><th>EscapeTooEarly</th><td>14 days since the last checkpoint have not passed yet.</td></tr>
+<tr><th>NoCheckpoint</th><td>The contract never received a checkpoint; escape is not possible on it.</td></tr>
+<tr><th>EscapeActive</th><td>Escape mode is already on (fine; go to the claim).</td></tr>
+<tr><th>EscapeInactive</th><td>Escape mode is not on yet. Do Step 2 first.</td></tr>
+<tr><th>BadProof</th><td>The four values do not match the contract's claims root: wrong proof file (older checkpoint), a typo, a missing proof item, or a changed payee.</td></tr>
+<tr><th>AlreadyClaimed</th><td>This owner has already been paid.</td></tr>
 </table>
 
-<h2 id="faq"><span class="en">9. Questions</span><span class="ko">9. 자주 묻는 질문</span></h2>
-<div class="en">
+<h2 id="faq">9. Questions</h2>
+<div>
 <h3>Can someone steal my claim?</h3>
 <p>No. The amount and the address that gets paid are inside the fingerprint the validators signed. A sender can only trigger the payment to you.</p>
 <h3>The proof file stores are down too. What now?</h3>
@@ -266,81 +239,68 @@ cast call $BRIDGE "escapeClaimed(address,address)(bool)" &lt;owner&gt; 0x0000000
 <h3>The bridge contract was replaced at some point.</h3>
 <p>After a bridge replacement, the old contract and the new one each get their own checkpoints and proof files (the contract address is in the file name). If both are in escape mode, claim from each one with its own file; each pays its part.</p>
 </div>
-<div class="ko">
-<h3>누가 내 청구를 가로챌 수 있나요?</h3>
-<p>아니요. 금액과 받는 주소가 밸리데이터가 서명한 지문 안에 들어 있어요. 보내는 사람은 나에게 지급되게 하는 것만 할 수 있어요.</p>
-<h3>증명 파일 저장소도 내려갔어요.</h3>
-<p>맞는 증명 파일이면 누구의 사본이든 돼요. 컨트랙트가 직접 검사해요. Internet Archive의 사본을 찾거나 다른 사용자에게 물어보고, 쓰기 전에 파일의 <code>claimsRoot</code>가 컨트랙트 값과 같은지 확인하세요.</p>
-<h3>중간에 브리지 컨트랙트가 바뀌었어요.</h3>
-<p>브리지가 바뀐 뒤에는 옛 컨트랙트와 새 컨트랙트가 각자 체크포인트와 증명 파일을 가져요 (파일 이름에 컨트랙트 주소가 있어요). 둘 다 탈출 모드면 각각의 파일로 각각 청구하세요. 각 컨트랙트가 자기 몫을 지급해요.</p>
-</div>
 
-<h2 id="copies"><span class="en">10. Official copies of this guide</span><span class="ko">10. 이 가이드의 공식 사본</span></h2>
-<p class="en">The same files are kept in two independent places. If one is gone, use another. Compare the bridge address and the sha256 of the files between copies.</p>
-<p class="ko">같은 파일을 서로 독립된 두 곳에 보관해요. 한 곳이 사라지면 다른 곳을 쓰세요. 사본끼리 브리지 주소와 파일 sha256이 같은지 비교하세요.</p>
+<h2 id="copies">10. Official copies of this guide</h2>
+<p>The same files are kept in two independent places. If one is gone, use another. Compare the bridge address and the sha256 of the files between copies.</p>
 <ul>
 <li>GitHub Pages: <code>https://vegabit-dev.github.io/vegabit-escape-guide/</code></li>
-<li>Arweave: <span class="en">the transaction id is listed on the page above</span><span class="ko">거래 id는 위 페이지에 적혀 있어요</span></li>
+<li>Arweave: the transaction id is listed on the page above</li>
 </ul>
-<p class="muted"><span class="en">Each copy lists the sha256 of <code>index.html</code> (this guide) and <code>claim.html</code> in a file named <code>SHA256SUMS</code>.</span><span class="ko">각 사본에는 <code>index.html</code>(이 가이드)과 <code>claim.html</code>의 sha256이 <code>SHA256SUMS</code> 파일에 적혀 있어요.</span></p>
+<p class="muted">Each copy lists the sha256 of <code>index.html</code> (this guide) and <code>claim.html</code> in a file named <code>SHA256SUMS</code>.</p>
 
 <footer>Vegabit bridge escape guide, version 1 (testnet2), 2026-12-15. VegabitBridge: activateEscape(), escapeClaim(address,address,uint64,bytes32[]), escapeClaimed(address,address), finalizeWithdrawal(uint64).</footer>
 </main>
+</div>
 <script>
 {
   const $ = (id) => document.getElementById(id);
-  let lang = "en";
-  try { lang = (localStorage.getItem("vb-escape-lang") || (navigator.language || "").toLowerCase().startsWith("ko") && "ko") || "en"; } catch (e) {}
-  const setLang = (l) => {
-    lang = l;
-    document.documentElement.dataset.lang = l;
-    document.documentElement.lang = l;
-    $("l-en").classList.toggle("on", l === "en");
-    $("l-ko").classList.toggle("on", l === "ko");
-    try { localStorage.setItem("vb-escape-lang", l); } catch (e) {}
-  };
-  $("l-en").onclick = () => setLang("en");
-  $("l-ko").onclick = () => setLang("ko");
-  setLang(lang === "ko" ? "ko" : "en");
-  const t = (en, ko) => (lang === "ko" ? ko : en);
   const line = (s, cls) => { const p = document.createElement("p"); p.textContent = s; p.className = cls || ""; return p; };
 
   $("calc").onclick = () => {
     const o = $("calcOut");
     const a = $("lca").value.trim(), e = $("eto").value.trim();
-    if (!/^\d+$/.test(a) || !/^\d+$/.test(e)) { o.textContent = t("Enter whole numbers (seconds).", "초 단위 정수를 넣어 주세요."); o.className = "bad"; return; }
+    if (!/^\d+$/.test(a) || !/^\d+$/.test(e)) { o.textContent = "Enter whole numbers (seconds)."; o.className = "bad"; return; }
     const at = (Number(a) + Number(e) + 1) * 1000, now = Date.now(), d = new Date(at);
-    let s = t("Escape can be turned on from ", "탈출 모드를 켤 수 있는 시각: ") + d.toISOString().replace(".000", "") + " (UTC) / " + d.toString() + ". ";
-    if (now >= at) { o.textContent = s + t("That time has passed: escape can be turned on now.", "이미 지났어요. 지금 켤 수 있어요."); o.className = "ok"; }
-    else { o.textContent = s + t("About " + Math.ceil((at - now) / 3600000) + " hours from now.", "지금부터 약 " + Math.ceil((at - now) / 3600000) + "시간 뒤예요."); o.className = ""; }
+    let s = "Escape can be turned on from " + d.toISOString().replace(".000", "") + " (UTC) / " + d.toString() + ". ";
+    if (now >= at) { o.textContent = s + "That time has passed: escape can be turned on now."; o.className = "ok"; }
+    else { o.textContent = s + ("About " + Math.ceil((at - now) / 3600000) + " hours from now."); o.className = ""; }
   };
 
   $("find").onclick = () => {
     const o = $("findOut"); o.textContent = "";
     const addr = $("addr").value.trim().toLowerCase();
-    if (!/^0x[0-9a-f]{40}$/.test(addr)) { o.appendChild(line(t("Enter a 0x address (42 characters).", "0x로 시작하는 42자 주소를 넣어 주세요."), "bad")); return; }
+    if (!/^0x[0-9a-f]{40}$/.test(addr)) { o.appendChild(line("Enter a 0x address (42 characters).", "bad")); return; }
     let f;
-    try { f = JSON.parse($("pf").value); } catch (e) { o.appendChild(line(t("The pasted text is not valid JSON. Paste the whole proof file.", "붙여 넣은 글이 JSON이 아니에요. 증명 파일 전체를 붙여 넣어 주세요."), "bad")); return; }
-    if (!f || !Array.isArray(f.claims)) { o.appendChild(line(t("This does not look like a proof file (no claims list).", "증명 파일이 아닌 것 같아요 (claims 목록이 없어요)."), "bad")); return; }
-    o.appendChild(line(t("Proof file: ", "증명 파일: ") + "contract " + f.contract + ", chain " + f.chainId + ", checkpoint " + f.checkpointSeq + ", claimsRoot " + f.claimsRoot + ". " + t("Compare these with the contract (Step 3, point 2).", "이 값들을 컨트랙트 값과 비교하세요 (3단계 2번)."), "muted"));
+    try { f = JSON.parse($("pf").value); } catch (e) { o.appendChild(line("The pasted text is not valid JSON. Paste the whole proof file.", "bad")); return; }
+    if (!f || !Array.isArray(f.claims)) { o.appendChild(line("This does not look like a proof file (no claims list).", "bad")); return; }
+    o.appendChild(line("Proof file: " + "contract " + f.contract + ", chain " + f.chainId + ", checkpoint " + f.checkpointSeq + ", claimsRoot " + f.claimsRoot + ". " + "Compare these with the contract (Step 3, point 2).", "muted"));
     const hits = f.claims.filter((c) => String(c.owner).toLowerCase() === addr);
     const asPayee = f.claims.filter((c) => String(c.payee).toLowerCase() === addr);
     if (!hits.length) {
       o.appendChild(line(asPayee.length
-        ? t("No claim with this address as owner, but it is the payee of " + asPayee.length + " claim(s): use the owner address of those claims.", "이 주소가 owner인 줄은 없지만, " + asPayee.length + "개 줄의 payee예요. 그 줄의 owner 주소로 찾으세요.")
-        : t("No claim for this address in this file.", "이 파일에 이 주소의 청구가 없어요."), "bad"));
+        ? ("No claim with this address as owner, but it is the payee of " + asPayee.length + " claim(s): use the owner address of those claims.")
+        : "No claim for this address in this file.", "bad"));
       return;
     }
     const c = hits[0], amt = String(c.claimable), pad = amt.padStart(7, "0");
     const usd = pad.slice(0, -6).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + "." + pad.slice(-6);
-    o.appendChild(line(t("Found: " + usd + " USDC (before withdrawals paid after the checkpoint).", "찾았어요: " + usd + " USDC (체크포인트 뒤 지급된 출금을 빼기 전)."), "ok"));
+    o.appendChild(line(("Found: " + usd + " USDC (before withdrawals paid after the checkpoint)."), "ok"));
     const proof = "[" + (c.proof || []).join(",") + "]";
     const pre = document.createElement("pre");
     pre.textContent = "l1Owner:   " + c.owner + "\npayee:     " + c.payee + "\nclaimable: " + amt + "\nproof:     " + proof +
       "\n\ncast send " + f.contract + ' "escapeClaim(address,address,uint64,bytes32[])" ' + c.owner + " " + c.payee + " " + amt + ' "' + proof + '" --rpc-url <RPC> --interactive';
     o.appendChild(pre);
-    o.appendChild(line(t("This page did not check the proof; the contract does. If it fails with BadProof, see section 8.", "이 페이지는 증명을 검사하지 않아요. 컨트랙트가 검사해요. BadProof로 실패하면 8장을 보세요."), "muted"));
+    o.appendChild(line("This page did not check the proof; the contract does. If it fails with BadProof, see section 8.", "muted"));
   };
+  const links = [...document.querySelectorAll(".lnb a")];
+  const secs = links.map((a) => $(a.getAttribute("href").slice(1)));
+  const mark = () => {
+    let i = 0;
+    secs.forEach((h, k) => { if (h && h.getBoundingClientRect().top < 140) i = k; });
+    links.forEach((a, k) => a.classList.toggle("on", k === i));
+  };
+  addEventListener("scroll", mark, { passive: true });
+  mark();
 }
 </script>
 </body>
