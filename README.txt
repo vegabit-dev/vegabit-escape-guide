@@ -1,7 +1,7 @@
 Vegabit Bridge Escape Guide
 
 How to take your USDC out of the Vegabit bridge contract by yourself if the
-Vegabit chain, website and team are all gone. English and Korean.
+Vegabit chain, website and team are all gone. English only.
 
 index.html   the guide. Start here.
 claim.html   optional page that checks a proof file and sends the claim
